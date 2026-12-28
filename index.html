@@ -98,6 +98,7 @@ main{max-width:1200px}
 a{color:var(--acc)}
 .mute{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.liens{display:flex;flex-wrap:wrap;gap:6px 14px}
 </style>
 </head>
 <body>
@@ -160,6 +161,8 @@ a{color:var(--acc)}
 </div>
 
 <div class="notes">
+<h2>Les frais, ETF par ETF</h2>
+<p class="liens"><a href="etf/swrd.html">SWRD</a><a href="etf/xdwd.html">XDWD</a><a href="etf/iwda.html">IWDA</a><a href="etf/wpea.html">WPEA</a><a href="etf/dcam.html">DCAM</a><a href="etf/webn.html">WEBN</a><a href="etf/vwce.html">VWCE</a><a href="etf/spyi.html">SPYI</a><a href="etf/ssac.html">SSAC</a><a href="etf/spyy.html">SPYY</a><a href="etf/vgla.html">VGLA / VALL</a><a href="etf/meud.html">MEUD</a><a href="etf/imae.html">IMAE</a><a href="etf/xmeu.html">XMEU</a><a href="etf/emim.html">EMIM</a><a href="etf/emmusc.html">EMMUSC</a><a href="etf/hema.html">HEMA</a><a href="etf/sgln.html">SGLN / PPFB</a><a href="etf/gold.html">GOLD</a><a href="etf/8psg.html">8PSG</a><a href="etf/xgdu.html">XGDU</a><a href="etf/wgld.html">WGLD</a><a href="etf/spyl.html">SPYL</a><a href="etf/cspx.html">CSPX</a><a href="etf/vuaa.html">VUAA</a><a href="etf/spea.html">SPEA</a><a href="etf/psp5.html">PSP5</a><a href="etf/ese.html">ESE</a></p>
 <h2>Questions fréquentes</h2>
 <h3>Le TER est-il le seul frais d’un ETF ?</h3>
 <p>Non. S’ajoutent le courtage, la taxe de bourse en Belgique, l’écart entre l’ETF et son indice, et l’impôt sur la plus-value à la vente.</p>
@@ -543,7 +546,7 @@ if(typeof document !== "undefined"){
       be += '<p class="mute"><a href="https://curvo.eu/fr/verificateur-taxe-boursiere-etf/' + e.isin.toLowerCase() + '">Vérification Curvo</a> · <a href="https://www.fsma.be/sites/default/files/media/files/replacement_files/ccp2_li_FR.pdf">Liste FSMA au 24/12/2026</a></p>';
     }
     if(e.pea) fr = "<p><b>Éligible au PEA</b> : après 5 ans, seuls les prélèvements sociaux (18,6 %) s'appliquent au gain. Le fonds suit un indice non européen grâce à un contrat d'échange (swap). Il peut aussi être logé sur un compte-titres, mais avec l'impôt de 31,4 %.</p>";
-    else fr = "<p><b>Non éligible au PEA</b> dans les données de ce prototype. Sur un compte-titres, le gain à la vente est imposé à 31,4 %. Fonds capitalisant : rien à déclarer en dividendes reçus.</p>";
+    else fr = "<p><b>Non éligible au PEA</b> dans les données de ce site. Sur un compte-titres, le gain à la vente est imposé à 31,4 %. Fonds capitalisant : rien à déclarer en dividendes reçus.</p>";
     $("vueFiche").innerHTML = '<p><a href="#comparateur">← Retour à « Quel ETF ? »</a></p><h2>' + e.ticker + " · " + e.nom + '</h2>' +
       '<p>ETF actions capitalisant qui réplique cet indice. ' + IDX[e.idx] + '</p>' +
       '<p><span class="pill neutre">Belgique : ' + (e.tob === null ? "taux non vérifié" : e.tob < 1 ? "taxe de bourse basse" : "taxe de bourse élevée") + '</span> <span class="pill neutre">France : ' + (e.pea ? "PEA possible" : "compte-titres, pas de PEA") + '</span></p>' +
