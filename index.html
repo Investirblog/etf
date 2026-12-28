@@ -221,7 +221,7 @@ const ETF = [
 const eu = p => p === "par" || p === "ams";
 const saxo = (m,p) => eu(p) ? Math.max(2, m*.0008) : p === "xet" ? Math.max(3, m*.0008) : null;
 // Relevés faits dans les comptes eux-mêmes (27 et 28/12/2026). null = indisponible. f = tarif constaté par ordre.
-const CONF_REBEL = {IWDA:{place:"ams"}, XDWD:{place:"xet"}, WEBN:{place:"xet"}, VUAA:{place:"lse"}, IMAE:{place:"ams"}, XMEU:{place:"xet"}, HEMA:{place:"par"}, EMMUSC:null,
+const CONF_REBEL = {SPYI:{place:"par"}, IWDA:{place:"ams"}, XDWD:{place:"xet"}, WEBN:{place:"xet"}, VUAA:{place:"lse"}, IMAE:{place:"ams"}, XMEU:{place:"xet"}, HEMA:{place:"par"}, EMMUSC:null,
   "VGLA / VALL":{place:"ams"}, XGDU:{place:"xet"}, "SGLN / PPFB":{place:"par"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"},
   SPYY:{place:"par"}, SWRD:{place:"ams"}, VWCE:{place:"ams"}, SPYL:{place:"ams"}, SSAC:{place:"ams"}, MEUD:{place:"par"}, EMIM:{place:"ams"}, CSPX:{place:"ams"}};
 const CONF_SAXO = {WEBN:{place:"xet"}, SPYY:{place:"xet"}, "VGLA / VALL":{place:"xet"}, XGDU:{place:"xet"}, HEMA:null, "SGLN / PPFB":{place:"xet"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"}, SWRD:{place:"ams"}, IWDA:{place:"ams"}, SPYI:{place:"xet"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}};
@@ -229,7 +229,7 @@ const CONF_DEGIRO = {EMIM:{f:3}, MEUD:{f:3}, IMAE:{f:3,place:"ams"}, XMEU:{f:3,p
   VUAA:{f:1,place:"tdg"}, WEBN:{f:1,place:"tdg"}, SPYY:{f:1,place:"tdg"}, SPYI:{f:1,place:"tdg"}, VWCE:{f:1,place:"tdg"}, SSAC:{f:3,place:"six"},
   SPYL:{f:3,place:"xet"}, CSPX:{f:3,place:"ams"}, "VGLA / VALL":{f:1,place:"tdg"}, EMMUSC:null, HEMA:{f:3,place:"par"}, XGDU:{f:1,place:"tdg"},
   "SGLN / PPFB":{f:3,place:"tdg"}, GOLD:{f:1,place:"tdg"}, "8PSG":{f:3,place:"tdg"}, WGLD:{f:3,place:"tdg"}};
-const CONF_BOLERO = {SWRD:{place:"ams"}, IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
+const CONF_BOLERO = {SPYI:{place:"par"}, SWRD:{place:"ams"}, IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
 const AUTRES = {SPYY:"ACWE (Paris)", SPYI:"IMIE (Paris)", "VGLA / VALL":"VALL à Amsterdam", "8PSG":"SGLD (Amsterdam)", "SGLN / PPFB":"PPFB (Xetra), SGLN (Londres, Paris)"};
 const RELEVE_27 = new Map([[CONF_REBEL, ["IWDA","XDWD","WEBN","VUAA","IMAE","XMEU","HEMA"]],
   [CONF_DEGIRO, ["EMIM","MEUD","IMAE","XMEU","IWDA","SWRD","XDWD","VUAA","WEBN","SPYY","SPYI","VWCE","SSAC"]]]);
