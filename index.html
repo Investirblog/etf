@@ -229,6 +229,7 @@ const CONF_DEGIRO = {EMIM:{f:3}, MEUD:{f:3}, IMAE:{f:3,place:"ams"}, XMEU:{f:3,p
   VUAA:{f:1,place:"tdg"}, WEBN:{f:1,place:"tdg"}, SPYY:{f:1,place:"tdg"}, SPYI:{f:1,place:"tdg"}, VWCE:{f:1,place:"tdg"}, SSAC:{f:3,place:"six"},
   SPYL:{f:3,place:"xet"}, CSPX:{f:3,place:"ams"}, "VGLA / VALL":{f:1,place:"tdg"}, EMMUSC:null, HEMA:{f:3,place:"par"}, XGDU:{f:1,place:"tdg"},
   "SGLN / PPFB":{f:3,place:"tdg"}, GOLD:{f:1,place:"tdg"}, "8PSG":{f:3,place:"tdg"}, WGLD:{f:3,place:"tdg"}};
+const CONF_BOLERO = {IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
 const RELEVE_27 = new Map([[CONF_REBEL, ["IWDA","XDWD","WEBN","VUAA","IMAE","XMEU","HEMA"]],
   [CONF_DEGIRO, ["EMIM","MEUD","IMAE","XMEU","IWDA","SWRD","XDWD","VUAA","WEBN","SPYY","SPYI","VWCE","SSAC"]]]);
 const dateReleve = (b,t) => (RELEVE_27.get(b.conf) || []).includes(t) ? "27/12/2026" : "28/12/2026";
@@ -246,8 +247,9 @@ const COURTIERS = {
   rebel:{nom:"Re=Bel (Belfius)", conf:CONF_REBEL, src:["Test Achats (09/12/2026), Curvo pour Xetra, BrokerChooser pour Londres","https://curvo.eu/fr/article/belfius-rebel-avis"], marches:["ams","par","xet"],
     frais:(m,p) => eu(p) ? (m <= 10000 ? 1 : null) : p === "lse" ? 25*Math.ceil(m/5000) : (m <= 2500 ? 12 : 15*Math.ceil(m/10000))},
   degiro:degiroBE, saxo:{nom:"Saxo (Bronze)", conf:CONF_SAXO, src:["quantroutine.com (tiers)","https://quantroutine.com/brokers/saxo-bank-fees-explained/"], frais:saxo, marches:["ams","par","xet"]},
-  bolero:{nom:"Bolero", src:["bestebroker.be (tiers)","https://bestebroker.be/belgie/bolero-kosten"], marches:["ams","par","xet"],
-    frais:(m,p) => eu(p) ? (m<=250?2.5:m<=1000?5:m<=2500?7.5:Math.min(50,15*Math.ceil(m/10000))) : (m>1000&&m<=2500?15:null)},
+  bolero:{nom:"Bolero", conf:CONF_BOLERO, src:["grille officielle Bolero (janvier 2026)","https://www.bolero.be/uploads/media/667ecf16b9522/101-tarifs-fr.pdf"], marches:["ams","par","xet"],
+    frais:(m,p) => m<=250 ? 2.5 : m<=1000 ? 5 : eu(p) ? (m<=2500 ? 7.5 : m<=70000 ? Math.min(50,15*Math.ceil(m/10000)) : 50+15*Math.ceil((m-70000)/10000))
+      : (m<=2500 ? 15 : m<=70000 ? Math.min(60,30*Math.ceil(m/10000)) : m*.0015)},
   tr},
  fr:{
   bd:{nom:"Bourse Direct", src:["grille officielle","https://www.boursedirect.fr/fr/bourse/tarifs"], marches:["par","ams"],
