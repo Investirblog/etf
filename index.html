@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel ETF vous coûte le moins ?</title>
+<meta name="claude:search" content="Prototype en français d'un comparateur du coût des ETF actions capitalisants selon la fiscalité belge, le compte-titres français ou le PEA. On choisit un indice, un montant et une durée, et les ETF sont classés en euros. Ce n'est pas un conseil en investissement.">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#16201b;--mute:#5d6a62;--line:#dde3dd;--acc:#14734a;--soft:#e4f2ea;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#101512;--card:#19201c;--ink:#e8eee9;--mute:#9daaa1;--line:#2c3630;--acc:#4cc38a;--soft:#1d3228;--warn:#e3b35a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:19px;margin:20px 0 6px}h3{font-size:15px;margin:16px 0 4px}
+.hero{background:linear-gradient(135deg,#0c3d29,#178556);color:#fff;border-radius:18px;padding:26px 20px}
+.hero h1 em{font-style:normal;color:#a9f0c9;display:block}
+.hero p{margin:10px 0 0;font-size:17px;opacity:.92}
+.hero .chips span{background:rgba(255,255,255,.16);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips span{border-radius:99px;padding:3px 11px;font-size:13px;background:var(--soft)}
+nav{display:flex;gap:8px;margin:14px 0 0}
+nav a{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.form label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:13px;color:var(--mute)}
+.form label[hidden],[hidden]{display:none!important}
+.form select,.form input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+#verdict{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.row.best{border-color:var(--acc);border-width:2px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.nom{font-weight:600}.nom a{text-decoration:underline;text-underline-offset:3px}
+.droite{text-align:right;margin-left:auto}
+.net{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.top1{background:var(--acc);color:var(--bg)}
+.pill.ecart{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.neutre{background:var(--soft);color:var(--ink);font-weight:600}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}
+.detail b{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.flag{font-size:12px;color:var(--warn);margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;width:38%}
+.defile{overflow-x:auto}table.taxes{min-width:520px}table.taxes th{width:auto}table.taxes .pill{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px 14px;margin-top:12px}
+ol.top3{margin:4px 0;padding-left:22px}ol.top3 li{margin:6px 0}
+.notes{margin-top:24px;font-size:13px;color:var(--mute)}
+.notes h2{font-size:15px;color:var(--ink);margin:16px 0 4px}
+.notes ul{padding-left:18px;margin:4px 0}
+main{max-width:1200px}
+.hero{display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;overflow:hidden;padding:34px 32px;
+ background:radial-gradient(circle at 85% -20%,#3fcf8e66,transparent 55%),linear-gradient(135deg,#072a1c,#146c46)}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,#ffffff0d 0 1px,transparent 1px 44px);pointer-events:none}
+.hero>*{position:relative}.hero h1{font-size:clamp(32px,5vw,58px)}
+#tickets{display:flex;gap:14px;flex-wrap:wrap}
+.ticket{background:#fffdf7;color:#16201b;width:178px;padding:14px 14px 22px;border-radius:8px 8px 0 0;font-variant-numeric:tabular-nums;box-shadow:0 14px 30px #0006;transform:rotate(-3deg);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 8px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 8px repeat-x}
+.ticket+.ticket{transform:rotate(3deg) translateY(10px)}
+.ticket small{display:block;font-size:11px;color:#5d6a62;text-transform:uppercase;letter-spacing:.06em}
+.ticket strong{display:block;font-size:15px;border-bottom:1px dashed #b9c2bb;padding:2px 0 8px;margin-bottom:8px}
+.ticket b{display:block;font-size:24px}.ticket.a b{color:#14734a}.ticket.z b{color:#8a5a00}
+@media (min-width:980px){
+ .grille.deux{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+ .grille.deux .form{grid-template-columns:1fr;margin:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+}
+@media (max-width:520px){#tickets{width:100%;flex-wrap:nowrap}.ticket{flex:1;width:auto;min-width:0}.ticket b{font-size:21px}}
+
+a{color:var(--acc)}
+.mute{color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div>
+<h1>Même indice. <em>Pas la même facture.</em></h1>
+<p>Pour cet indice, quel ETF vous coûte le moins ?</p>
+<div class="chips"><span>Belgique</span><span>France · compte-titres</span><span>France · PEA</span></div>
+</div>
+<div id="tickets" aria-hidden="true"></div>
+</header>
+<p class="mute">Prototype · données relevées les 26 et 27 décembre 2026, à recontrôler avant toute publication · ETF actions capitalisants et ETC or · ce n'est pas un conseil en investissement.</p>
+<nav><a href="#comparateur" id="navComp">Quel ETF ?</a><a href="#courtiers" id="navClas">Quel courtier ?</a><a href="#or" id="navOr">Or</a></nav>
+
+<div class="grille" id="grille">
+<div class="form" id="form">
+<label>Votre situation<select id="profil">
+<option value="be">Belgique · compte-titres</option>
+<option value="cto">France · compte-titres</option>
+<option value="pea">France · PEA</option>
+</select></label>
+<label id="boxIndice">Exposition<select id="indice">
+<option value="world">Pays développés (MSCI World)</option>
+<option value="all">Monde entier, émergents inclus</option>
+<option value="sp">États-Unis (S&amp;P 500)</option>
+<option value="europe">Europe (Stoxx 600 ou MSCI Europe)</option>
+<option value="em">Pays émergents</option>
+</select></label>
+<label>Votre courtier<select id="courtier"></select></label>
+<label id="boxEtf" hidden>ETF acheté<select id="etfchoix"></select></label>
+<label>Frais du fonds comptés d'après<select id="mode">
+<option value="ter">Le TER annoncé</option>
+<option value="td">L'écart réel avec l'indice, quand il est connu</option>
+</select></label>
+<label>Montant investi au départ (€)<input id="initial" type="number" min="0" step="500" value="10000"></label>
+<label>Versement mensuel (€)<input id="mensuel" type="number" min="0" step="50" value="200"></label>
+<label>Durée avant la vente (années)<input id="annees" type="number" min="1" max="50" step="1" value="10"></label>
+<label><span id="labRdt">Rendement annuel supposé de l'indice (%)</span><input id="rendement" type="number" min="-10" max="15" step="0.5" value="6"></label>
+<label id="boxExo">Exonération disponible l'année de la vente (€)<input id="exo" type="number" min="0" max="15000" step="1000" value="10000"></label>
+</div>
+
+<div class="contenu">
+<section id="vueOr" hidden></section>
+<section id="vueComp">
+<div id="verdict" aria-live="polite"></div>
+<div id="liste"></div>
+</section>
+<section id="vueClas" hidden></section>
+<section id="vueFiche" hidden></section>
+</div>
+</div>
+
+<div class="notes">
+<h2>Ce qui est calculé</h2>
+<ul>
+<li>Frais du fonds, frais de courtier à chaque achat (si vous choisissez un courtier), taxe de bourse belge à l'achat et à la vente, impôt sur la plus-value à la vente (en une seule fois).</li>
+<li>Belgique : 10 % au-delà de l'exonération (10 000 € en 2026 ; son indexation future n'est pas prise en compte). France : 31,4 % en compte-titres ; en PEA, 18,6 % à partir de 5 ans et 31,4 % avant.</li>
+<li>L'écart avec l'indice est une moyenne passée (3 ans en général). Il ne garantit rien, et les indices diffèrent d'un ETF à l'autre.</li>
+<li>Les règles fiscales actuelles sont supposées inchangées jusqu'à la vente.</li>
+</ul>
+<h2>Ce qui ne l'est pas</h2>
+<ul>
+<li>Courtage à la vente, frais de change, écart achat-vente, promotions, plans d'investissement programmés.</li>
+<li>Les grilles des courtiers changent souvent : vérifiez celle de votre courtier avant d'acheter.</li>
+<li>Les noms d'indices appartiennent à leurs fournisseurs (MSCI, FTSE Russell, S&amp;P Dow Jones, Solactive), qui n'approuvent ni ne parrainent cette page.</li>
+</ul>
+</div>
+</main>
+<script>
+// ter, tob, td en %. td = rendement du fonds moins celui de l'indice (positif = bat l'indice). tob null = non vérifié (masqué en Belgique)
+const M = {tdg:"Tradegate",par:"Euronext Paris",ams:"Euronext Amsterdam",xet:"Xetra",mil:"Milan",lse:"Londres",six:"Suisse"};
+const SRC = {
+ swrd:["State Street, 3 ans au 30/11/2026","https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-msci-world-ucits-etf-sppw-gy"],
+ iwda:["BlackRock, 3 ans au 30/11/2026","https://www.blackrock.com/ch/individual/en/products/251882"],
+ xdwd:["trackingdifferences.com (tiers), moyenne longue",null],
+ vwce:["Vanguard, 3 ans au 30/11/2026","https://fund-docs.vanguard.com/FTSE_All-World_UCITS_ETF_USD_Accumulating_9679_EU_INT_EN.pdf"],
+ spyi:["State Street, 3 ans au 30/11/2026","https://www.ssga.com/lu/fr/individual/etfs/state-street-spdr-msci-all-country-world-investable-market-ucits-etf-acc-spyi-gy"],
+ spyl:["State Street, 3 ans au 30/11/2026",null],
+ cspx:["calculé d'après BlackRock, 3 ans au 30/09/2026","https://www.blackrock.com/ch/individual/en/products/253743/ishares-sp-500-b-ucits-etf-acc-fund"],
+ vuaa:["trackingdifferences.com, repris par thefireexit.com (tiers)",null],
+ spyy:["State Street, 3 ans au 30/11/2026","https://www.ssga.com/fr/en_gb/intermediary/etfs/state-street-spdr-msci-all-country-world-ucits-etf-acc-spyy-gy"],
+ meud:["trackingdifferences.com (tiers), depuis 2014","https://www.trackingdifferences.com/ETF/ISIN/LU0908500753"],
+ imae:["trackingdifferences.com (tiers), depuis 2010","http://trackingdifferences.azurewebsites.net/ETF/ISIN/IE00B4K48X80"],
+ xmeu:["trackingdifferences.com (tiers), depuis 2008","https://www.trackingdifferences.com/ETF/ISIN/LU0274209237"],
+ psp5:["linvestisseurrationnel.fr, données Amundi, 5 ans (tiers)",null]
+};
+const IDX = {world:"MSCI World : grandes et moyennes entreprises des pays développés.",
+ acwi:"MSCI ACWI : grandes et moyennes entreprises des pays développés et émergents.",
+ imi:"MSCI ACWI IMI : pays développés et émergents, petites entreprises comprises.",
+ ftse:"FTSE All-World : grandes et moyennes entreprises des pays développés et émergents.",
+ sol:"Indice Solactive : grandes et moyennes entreprises des pays développés et émergents.",
+ sp:"S&P 500 : environ 500 grandes entreprises américaines.",
+ gac:"FTSE Global All Cap : pays développés et émergents, petites entreprises comprises.",
+ stoxx:"STOXX Europe 600 : 600 grandes, moyennes et petites entreprises européennes, Royaume-Uni et Suisse compris.",
+ msce:"MSCI Europe : grandes et moyennes entreprises des pays développés d'Europe.",
+ em:"MSCI Emerging Markets : grandes et moyennes entreprises des pays émergents.",
+ emimi:"MSCI Emerging Markets IMI : pays émergents, petites entreprises comprises."};
+// [indice, nom, ticker, isin, ter, tob, pea, idx, réplication, lignes, td, source td, places, places vérifiées]
+const ETF = [
+ ["world","SPDR MSCI World","SWRD","IE00BFY0GT14",.12,.12,false,"world","Physique, par échantillonnage optimisé","environ 1 200",.15,"swrd",["ams","xet","mil","lse","six"],true],
+ ["world","Xtrackers MSCI World 1C","XDWD","IE00BJ0KDQ92",.12,1.32,false,"world","Physique, par échantillonnage optimisé","environ 1 450",.05,"xdwd",["xet"],false],
+ ["world","iShares Core MSCI World","IWDA","IE00B4L5Y983",.20,.12,false,"world","Physique, par échantillonnage optimisé","environ 1 250",.03,"iwda",["ams","xet","mil","lse"],false],
+ ["world","iShares MSCI World Swap PEA","WPEA","IE0002XZSHO1",.20,null,true,"world","Synthétique (swap)",null,null,null,["par"],false],
+ ["world","Amundi PEA Monde","DCAM","FR001400U5Q4",.20,null,true,"world","Synthétique (swap)",null,null,null,["par"],false],
+ ["all","Amundi Prime All Country World","WEBN","IE0003XJA0J9",.07,.12,false,"sol",null,null,null,null,["xet"],false],
+ ["all","Vanguard FTSE All-World","VWCE","IE00BK5BQT80",.14,1.32,false,"ftse","Physique, par échantillonnage","environ 3 600",-.01,"vwce",["ams","xet","mil","lse"],true],
+ ["all","SPDR MSCI ACWI IMI","SPYI","IE00B3YLTY66",.17,.12,false,"imi","Physique, par échantillonnage optimisé","environ 5 000",.01,"spyi",["par","xet","mil","lse","six"],true],
+ ["all","iShares MSCI ACWI","SSAC","IE00B6R52259",.20,1.32,false,"acwi",null,null,null,null,["ams","xet","mil","lse","six"],true],
+ ["all","SPDR MSCI ACWI","SPYY","IE00B44Z5B48",.12,.12,false,"acwi","Physique, par échantillonnage optimisé","environ 2 400 (indice)",.12,"spyy",["par","xet","lse"],true],
+ ["all","Vanguard FTSE Global All-Cap","VGLA / VALL","IE000VAHT5T0",.07,1.32,false,"gac","Physique, par échantillonnage","environ 7 200",null,null,["xet","ams","mil","lse","six"],true],
+ ["europe","Amundi Core Stoxx Europe 600","MEUD","LU0908500753",.07,.12,false,"stoxx","Physique","environ 610",.20,"meud",["par","xet","mil"],true],
+ ["europe","iShares Core MSCI Europe","IMAE","IE00B4K48X80",.12,.12,false,"msce",null,"environ 420 (indice)",.12,"imae",["ams","xet"],false],
+ ["europe","Xtrackers MSCI Europe 1C","XMEU","LU0274209237",.12,1.32,false,"msce","Physique","environ 420 (indice)",.11,"xmeu",["xet"],false],
+ ["em","iShares Core MSCI EM IMI","EMIM","IE00BKM4GZ66",.18,.12,false,"emimi","Physique","environ 3 200",null,null,["ams","xet","mil","lse"],true],
+ ["em","UBS Core MSCI EM","EMMUSC","LU0950674175",.15,1.32,false,"em",null,null,null,null,[],false],
+ ["em","HSBC MSCI Emerging Markets","HEMA","IE000KCS7J59",.15,.12,false,"em","Physique","environ 1 180",null,null,["par"],false],
+ ["or","iShares Physical Gold","SGLN / PPFB","IE00B4ND3602",.12,.35,false,"or","Or physique","",null,null,["par","xet"],false],
+ ["or","Amundi Physical Gold","GOLD","FR0013416716",.12,.35,false,"or","Or physique","",null,null,["par","xet"],true],
+ ["or","Invesco Physical Gold","8PSG","IE00B579F325",.12,.35,false,"or","Or physique","",null,null,["xet","ams"],false],
+ ["or","Xtrackers IE Physical Gold","XGDU","DE000A2T0VU5",.11,.35,false,"or","Or physique","",null,null,["xet"],true],
+ ["or","WisdomTree Core Physical Gold","WGLD","JE00BN2CJ301",.12,.35,false,"or","Or physique","",null,null,["xet","par","mil","lse"],false],
+ ["sp","SPDR S&P 500","SPYL","IE000XZSV718",.03,.12,false,"sp","Physique","environ 505",.18,"spyl",["ams","xet"],true],
+ ["sp","iShares Core S&P 500","CSPX","IE00B5BMR087",.07,.12,false,"sp","Physique",null,.17,"cspx",["ams","xet","mil","lse","six"],true],
+ ["sp","Vanguard S&P 500","VUAA","IE00BFMXXD54",.07,1.32,false,"sp",null,null,.20,"vuaa",["xet","mil","lse"],false],
+ ["sp","iShares S&P 500 Swap PEA","SPEA","IE000DQLYVB9",.10,null,true,"sp","Synthétique (swap)",null,null,null,["par"],false],
+ ["sp","Amundi PEA S&P 500","PSP5","FR0011871128",.12,null,true,"sp","Synthétique (swap)",null,.07,"psp5",["par"],false],
+ ["sp","BNP Paribas Easy S&P 500","ESE","FR0011550185",.14,null,true,"sp","Synthétique (swap)",null,null,null,["par"],false]
+].map(([indice,nom,ticker,isin,ter,tob,pea,idx,repli,lignes,td,src,places,sur]) => ({indice,nom,ticker,isin,ter,tob,pea,idx,repli,lignes,td,src,places,sur}));
+
+// frais(montant, place, etf) : frais d'un ordre d'achat en euros, null = grille non relevée
+const eu = p => p === "par" || p === "ams";
+const saxo = (m,p) => eu(p) ? Math.max(2, m*.0008) : p === "xet" ? Math.max(3, m*.0008) : null;
+// Relevés faits dans les comptes eux-mêmes (27 et 28/12/2026). null = indisponible. f = tarif constaté par ordre.
+const CONF_REBEL = {IWDA:{place:"ams"}, XDWD:{place:"xet"}, WEBN:{place:"xet"}, VUAA:{place:"lse"}, IMAE:{place:"ams"}, XMEU:{place:"xet"}, HEMA:{place:"par"}, EMMUSC:null,
+  "VGLA / VALL":{place:"ams"}, XGDU:{place:"xet"}, "SGLN / PPFB":{place:"par"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"},
+  SPYY:{place:"par"}, SWRD:{place:"ams"}, VWCE:{place:"ams"}, SPYL:{place:"ams"}, SSAC:{place:"ams"}, MEUD:{place:"par"}, EMIM:{place:"ams"}, CSPX:{place:"ams"}};
+const CONF_SAXO = {WEBN:{place:"xet"}, SPYY:{place:"xet"}, "VGLA / VALL":{place:"xet"}, XGDU:{place:"xet"}, HEMA:null, "SGLN / PPFB":{place:"xet"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"}};
+const CONF_DEGIRO = {EMIM:{f:3}, MEUD:{f:3}, IMAE:{f:3,place:"ams"}, XMEU:{f:3,place:"xet"}, IWDA:{f:3,place:"ams"}, SWRD:{f:3,place:"ams"}, XDWD:{f:1,place:"tdg"},
+  VUAA:{f:1,place:"tdg"}, WEBN:{f:1,place:"tdg"}, SPYY:{f:1,place:"tdg"}, SPYI:{f:1,place:"tdg"}, VWCE:{f:1,place:"tdg"}, SSAC:{f:3,place:"six"},
+  SPYL:{f:3,place:"xet"}, CSPX:{f:3,place:"ams"}, "VGLA / VALL":{f:1,place:"tdg"}, EMMUSC:null, HEMA:{f:3,place:"par"}, XGDU:{f:1,place:"tdg"},
+  "SGLN / PPFB":{f:3,place:"tdg"}, GOLD:{f:1,place:"tdg"}, "8PSG":{f:3,place:"tdg"}, WGLD:{f:3,place:"tdg"}};
+const degiroBE = {nom:"DEGIRO", src:["relevés dans un compte belge et grille DEGIRO","https://www.degiro.fr/tarifs"], conf:CONF_DEGIRO,
+  frais:() => 3, annuel:p => p === "tdg" ? 0 : 2.5, marches:["par","ams","xet","mil"]};
+const DEGIRO_COEUR = ["IWDA","CSPX","WEBN","SPYL"];
+const degiro = {nom:"DEGIRO", src:["grille DEGIRO.fr","https://www.degiro.fr/tarifs"],
+  frais:(m,p,e) => DEGIRO_COEUR.includes(e.ticker) ? 1 : 3,
+  // frais de connexion de 2,50 € par an et par place étrangère, hors sélection principale
+  annuel:(p,e) => DEGIRO_COEUR.includes(e.ticker) || p === "par" ? 0 : 2.5,
+  marches:["par","ams","xet","mil"]};
+const tr = {nom:"Trade Republic", src:["tarif relevé sur des comparateurs",null], frais:() => 1, marches:null};
+const COURTIERS = {
+ be:{
+  rebel:{nom:"Re=Bel (Belfius)", conf:CONF_REBEL, src:["Test Achats (09/12/2026), Curvo pour Xetra, BrokerChooser pour Londres","https://curvo.eu/fr/article/belfius-rebel-avis"], marches:["ams","par","xet"],
+    frais:(m,p) => eu(p) ? (m <= 10000 ? 1 : null) : p === "lse" ? 25*Math.ceil(m/5000) : (m <= 2500 ? 12 : 15*Math.ceil(m/10000))},
+  degiro:degiroBE, saxo:{nom:"Saxo (Bronze)", conf:CONF_SAXO, src:["quantroutine.com (tiers)","https://quantroutine.com/brokers/saxo-bank-fees-explained/"], frais:saxo, marches:["ams","par","xet"]},
+  bolero:{nom:"Bolero", src:["bestebroker.be (tiers)","https://bestebroker.be/belgie/bolero-kosten"], marches:["ams","par","xet"],
+    frais:(m,p) => eu(p) ? (m<=250?2.5:m<=1000?5:m<=2500?7.5:Math.min(50,15*Math.ceil(m/10000))) : (m>1000&&m<=2500?15:null)},
+  tr},
+ fr:{
+  bd:{nom:"Bourse Direct", src:["grille officielle","https://www.boursedirect.fr/fr/bourse/tarifs"], marches:["par","ams"],
+    frais:(m,p,e,pea) => { const f = m<=500?.99:m<=1000?1.9:m<=2000?2.9:m<=4400?3.8:m*.0009; return pea ? Math.min(f, m*.005) : f; }},
+  bourso:{nom:"BoursoBank (Découverte)", src:["brochure du 05/10/2026","https://www.boursorama.com/content/brochure_tarifaire/boursorama_bt-new.pdf"], marches:["par","ams"],
+    frais:(m,p,e,pea) => { const f = m<=500?1.99:m*.006; return pea ? Math.min(f, m*.005) : f; }},
+  saxo:{nom:"Saxo", src:["quantroutine.com (tiers)","https://quantroutine.com/brokers/saxo-bank-fees-explained/"], frais:saxo, marches:["par","ams","xet"]},
+  degiro:{...degiro, sansPEA:true}, tr}
+};
+const courtiersDe = profil => COURTIERS[profil === "be" ? "be" : "fr"];
+
+// Place la moins chère pour un achat de ce montant chez ce courtier
+function ordre(e, b, m, pea){
+  if(pea && b.sansPEA) return null;
+  if(!m) return {f:0, place:null};
+  const c = b.conf ? b.conf[e.ticker] : undefined;
+  if(c === null) return null;
+  const places = c && c.place ? [c.place] : b.marches ? e.places.filter(p => b.marches.includes(p)) : e.places.slice(0,1);
+  let best = null;
+  for(const p of places){
+    const f = c && c.f ? c.f : b.frais(m,p,e,pea);
+    if(f !== null && (!best || f < best.f)) best = {f, place:p};
+  }
+  return best;
+}
+
+const PLAFOND = {0.12:1300, 0.35:1600, 1.32:4000};
+function taxeBourse(montant, taux){ return Math.min(montant*taux/100, PLAFOND[taux] ?? Infinity); }
+
+function calcul(e, p){
+  const belge = p.profil === "be";
+  const taux = belge ? e.tob : 0;
+  const n = Math.round(p.annees*12);
+  const g = Math.pow(1+p.rendement/100, 1/12);
+  const mesure = p.mode === "td" && e.td !== null;
+  const cout = mesure ? -e.td : e.ter;
+  const f = g*Math.pow(1-cout/100, 1/12);
+  const b = p.courtier && p.courtier !== "aucun" ? courtiersDe(p.profil)[p.courtier] : null;
+  const pea = p.profil === "pea";
+  const o1 = b ? ordre(e,b,p.initial,pea) : {f:0,place:null};
+  const o2 = b ? ordre(e,b,p.mensuel,pea) : {f:0,place:null};
+  if(!o1 || !o2) return null;
+  // la taxe s'ajoute à l'ordre : courtage + ordre + taxe = budget
+  const achat = (m, o) => {
+    if(!m) return {inv:0, courtage:0, taxe:0, base:0};
+    const dispo = m - o.f;
+    const taxe = belge ? Math.min(dispo - dispo/(1+taux/100), PLAFOND[taux]) : 0;
+    return {inv:dispo - taxe, courtage:o.f, taxe, base: belge ? dispo - taxe : m};
+  };
+  const a1 = achat(p.initial,o1), a2 = achat(p.mensuel,o2);
+  let v = a1.inv, base = a1.base, sansFrais = a1.inv, brut = a1.inv;
+  for(let i=0;i<n;i++){
+    v = v*f + a2.inv; base += a2.base;
+    sansFrais = sansFrais*f + a2.inv;
+    brut = brut*g + a2.inv;
+  }
+  const places = [o2.place || o1.place].filter(Boolean);
+  const annuel = b && b.annuel ? b.annuel(places[0], e)*p.annees : 0;
+  const courtage = a1.courtage + a2.courtage*n + annuel;
+  const taxeAchat = a1.taxe + a2.taxe*n;
+  const vente = belge ? taxeBourse(v, taux) : 0;
+  const gain = Math.max(0, v - base);
+  let impot;
+  if(belge) impot = .10*Math.max(0, gain - p.exo);
+  else if(pea && p.annees >= 5) impot = .186*gain;
+  else impot = .314*gain;
+  return {frais: brut - v, courtage, taxeAchat, taxeVente: vente, impot, net: v - vente - impot - annuel, verse: p.initial + p.mensuel*n, place: places[0] || null, mesure};
+}
+
+const eligibles = p => ETF.filter(e => e.indice === p.indice)
+  .filter(e => p.profil === "be" ? e.tob !== null : p.profil === "pea" ? e.pea : true);
+const REYN = "IE00B4ND3602";
+function classement(p){
+  return eligibles(p).map(e => { const r = calcul(e,p); return r && {...e, ...r}; })
+    .filter(Boolean).sort((a,b) => b.net - a.net);
+}
+
+if(typeof document !== "undefined"){
+  const $ = id => document.getElementById(id);
+  const eur = x => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(x);
+  const nb = x => x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pct = x => nb(x) + " %";
+  const signe = x => (x > 0 ? "+" : x < 0 ? "−" : "") + pct(Math.abs(x));
+  const num = (id,min,max) => Math.min(max, Math.max(min, Number($(id).value) || 0));
+  const lien = ([t,u]) => u ? '<a href="' + u + '">' + t + '</a>' : t;
+  const NOMS = {world:"Pays développés (MSCI World)", all:"Monde entier", sp:"S&P 500", europe:"Europe", em:"Pays émergents"};
+  const PROFILS = {be:"Belgique", cto:"France · compte-titres", pea:"France · PEA"};
+
+  let groupe = "";
+  function courtiers(){
+    const profil = $("profil").value, g = profil === "be" ? "be" : "fr";
+    if(profil === groupe) return;
+    const avant = $("courtier").value;
+    $("courtier").innerHTML = '<option value="aucun">Ne pas compter le courtage</option>' +
+      Object.entries(COURTIERS[g]).filter(([,b]) => !(profil === "pea" && b.sansPEA)).map(([k,b]) => '<option value="' + k + '">' + b.nom + '</option>').join("");
+    if(groupe && [...$("courtier").options].some(o => o.value === avant)) $("courtier").value = avant;
+    groupe = profil;
+  }
+  const params = () => ({profil:$("profil").value, indice:$("indice").value, courtier:$("courtier").value, mode:$("mode").value,
+    initial:num("initial",0,1e8), mensuel:num("mensuel",0,1e6), annees:num("annees",1,50), rendement:num("rendement",-10,15), exo:num("exo",0,15000)});
+
+  function comparateur(p){
+    const l = classement(p), box = $("liste"), v = $("verdict");
+    const b = p.courtier !== "aucun" ? courtiersDe(p.profil)[p.courtier] : null;
+    const hors = eligibles(p).filter(e => !l.some(x => x.isin === e.isin));
+    let texte = "";
+    if(l.length){
+      const m = l[0];
+      texte = "Versé : <b>" + eur(m.verse) + "</b>. " + (l.length > 1 ? "Entre le premier et le dernier de la liste, l'écart net est de <b>" + eur(m.net - l[l.length-1].net) + "</b>." : "");
+      if(p.profil === "pea" && m.verse > 150000) texte += " <br>Attention : les versements dépassent le plafond de 150 000 € du PEA.";
+    } else texte = "Aucun ETF calculable pour cette combinaison.";
+    if(b) texte += '<br><span class="mute">Courtage ' + b.nom + " : " + lien(b.src) + ".</span>";
+    v.innerHTML = texte;
+    box.innerHTML = l.map(e => {
+      const d = l[0].net - e.net;
+      const pill = d < 1 ? '<span class="pill top1">✓ Coût le plus bas</span>' : '<span class="pill ecart">− ' + eur(d) + ' vs le premier</span>';
+      const flags = [];
+      if(e.indice === "or" && p.profil === "be") flags.push(e.isin === REYN ? "Taxe Reynders : non soumis, confirmé par écrit par BlackRock." : "Taxe Reynders : pas de confirmation écrite de l'émetteur. Le calcul suppose qu'elle ne s'applique pas.");
+      if(p.mode === "td" && !e.mesure) flags.push("Pas d'écart avec l'indice relevé : le TER est compté.");
+      const releve = b && b.conf && b.conf[e.ticker];
+      if(b && b.conf === CONF_DEGIRO && !releve) flags.push("Tarif et place pas encore vérifiés chez DEGIRO : 3 € comptés, peut-être 1 €.");
+      else if(b && b.conf && !releve) flags.push("Cotation pas encore vérifiée chez " + b.nom + ".");
+      else if(b && !b.conf && p.courtier === "degiro" && !DEGIRO_COEUR.includes(e.ticker)) flags.push("Présence dans la sélection principale non vérifiée : 3 € comptés, peut-être 1 €.");
+      else if(b && !b.conf && e.place && !e.sur) flags.push("Cotation sur " + M[e.place] + " à confirmer chez votre courtier.");
+      if(e.place === "lse") flags.push("Cotation à Londres en devise étrangère : des frais de change peuvent s'ajouter.");
+      return '<div class="row' + (d < 1 ? " best" : "") + '">' +
+        '<div class="top"><div><div class="nom"><a href="#etf-' + e.isin + '">' + e.ticker + " · " + e.nom + '</a></div><div class="mute">' + e.isin + " · TER " + pct(e.ter) +
+        (p.profil === "be" ? " · taxe de bourse " + pct(e.tob) : "") + (b && e.place && b.marches ? " · " + M[e.place] : "") + '</div></div>' +
+        '<div class="droite"><div class="net">' + eur(e.net) + '</div>' + pill + '</div></div>' +
+        '<div class="detail"><div>' + (e.frais < 0 ? "Gain face à l'indice<b>" + eur(-e.frais) : "Frais du fonds<b>" + eur(e.frais)) + '</b></div>' +
+        (b ? '<div>Courtage, achats<b>' + eur(e.courtage) + '</b></div>' : "") +
+        (p.profil === "be" ? '<div>Taxe de bourse, achats<b>' + eur(e.taxeAchat) + '</b></div><div>Taxe de bourse, vente<b>' + eur(e.taxeVente) + '</b></div>' : "") +
+        '<div>Impôt sur la plus-value<b>' + eur(e.impot) + '</b></div></div>' +
+        flags.map(t => '<div class="flag">' + t + '</div>').join("") + '</div>';
+    }).join("") + hors.map(e => '<div class="row"><div class="nom"><a href="#etf-' + e.isin + '">' + e.ticker + " · " + e.nom + '</a></div>' +
+      '<span class="pill neutre">Non classé</span> <span class="mute">' + (e.ticker === "EMMUSC" && b.conf === CONF_REBEL ? "Belfius ne propose que la version distribuante (UIMI)." : "tarif non relevé ou place non disponible chez " + b.nom + " pour ces montants.") + '</span></div>').join("");
+  }
+
+  // liste des ETF proposés : ceux de la situation et de l'exposition choisies
+  let cle = "";
+  function choixEtf(p){
+    const k = p.profil + p.indice;
+    if(k === cle) return;
+    $("etfchoix").innerHTML = '<option value="">Peu importe : le moins coûteux</option>' +
+      eligibles(p).map(e => '<option value="' + e.isin + '">' + e.ticker + " · " + e.nom + '</option>').join("");
+    cle = k;
+  }
+  function quelCourtier(p){
+    const choix = $("etfchoix").value, res = [], hors = [];
+    for(const [k,b] of Object.entries(courtiersDe(p.profil))){
+      if(p.profil === "pea" && b.sansPEA) continue;
+      const l = classement({...p, courtier:k}).filter(e => !choix || e.isin === choix);
+      if(l.length) res.push({k, b, e:l[0]}); else hors.push(b.nom);
+    }
+    res.sort((x,y) => y.e.net - x.e.net);
+    let h = '<h2>Quel courtier vous coûte le moins ?</h2><p class="mute">Classement par montant net à la fin, avec vos réglages. Ce n\'est pas un avis sur la qualité du service ni une recommandation.</p>';
+    if(!res.length) h += '<p>Aucun courtier calculable pour cette combinaison.</p>';
+    h += res.map(({k,b,e}) => {
+      const d = res[0].e.net - e.net;
+      const releve = b.conf && b.conf[e.ticker];
+      let fiab = releve ? "Tarif ou place relevé dans un compte " + b.nom.split(" ")[0] + "." : "Disponibilité et place de cet ETF non vérifiées chez ce courtier.";
+      if(!releve && b.conf === CONF_DEGIRO) fiab = "Tarif non vérifié : 3 € comptés par ordre, peut-être 1 €.";
+      return '<div class="row' + (d < 1 ? " best" : "") + '"><div class="top"><div><div class="nom">' + b.nom + '</div><div class="mute">avec <a href="#etf-' + e.isin + '">' + e.ticker + " · " + e.nom + '</a>' +
+        (e.place && b.marches ? " · " + M[e.place] : "") + '</div></div><div class="droite"><div class="net">' + eur(e.net) + '</div>' +
+        (d < 1 ? '<span class="pill top1">✓ Coût le plus bas</span>' : '<span class="pill ecart">− ' + eur(d) + ' vs le premier</span>') + '</div></div>' +
+        '<div class="detail"><div>Courtage, achats<b>' + eur(e.courtage) + '</b></div><div>Frais du fonds<b>' + eur(e.frais) + '</b></div>' +
+        (p.profil === "be" ? '<div>Taxe de bourse<b>' + eur(e.taxeAchat + e.taxeVente) + '</b></div>' : "") + '</div>' +
+        '<div class="flag">' + fiab + ' Source du tarif : ' + lien(b.src) + '.</div></div>';
+    }).join("");
+    if(hors.length) h += '<p class="mute">Non classés (tarif non relevé ou ETF indisponible) : ' + hors.join(", ") + '.</p>';
+    h += quiDeclare(p.profil);
+    h += '<div class="card"><h3>Ce que ce classement ne compte pas</h3><ul><li>Courtage à la vente, frais de change, droits de garde, frais d\'inactivité ou de transfert.</li><li>Les plans d\'investissement automatiques et les promotions.</li><li>Le temps passé à déclarer vous-même vos taxes, détaillé ci-dessus.</li></ul></div>';
+    $("vueClas").innerHTML = h;
+  }
+
+  function quiDeclare(profil){
+    const L = (t,u) => '<a href="' + u + '">' + t + '</a>';
+    const ok = t => '<span class="pill top1">' + t + '</span>', toi = t => '<span class="pill neutre">' + t + '</span>';
+    const table = (tete, lignes) => '<div class="defile"><table class="taxes"><tr>' + tete.map(x => '<th>' + x + '</th>').join("") + '</tr>' +
+      lignes.map(l => '<tr>' + l.map((x,i) => i ? '<td>' + x + '</td>' : '<td><b>' + x + '</b></td>').join("") + '</tr>').join("") + '</table></div>';
+    let h = '<div class="card"><h3>Qui s\'occupe de vos taxes ?</h3>';
+    if(profil === "be"){
+      const r = ok("Retenue"), v = toi("À vous");
+      h += table(["Courtier","Taxe de bourse","Plus-values 10 %","Reynders 30 %","Compte à signaler à la BNB"], [
+        ["Re=Bel", r, ok("Retenue") + "<br>sauf opt-out", r, "Non"],
+        ["Bolero", r, ok("Retenue") + "<br>sauf opt-out", r, "Non"],
+        ["Saxo", r, ok("Retenue") + "<br>sauf opt-out", r, "Non"],
+        ["Trade Republic<br>IBAN belge", r, ok("Retenue") + "<br>si opt-in", r, "Non"],
+        ["Trade Republic<br>IBAN allemand", v, v, v, toi("Oui")],
+        ["DEGIRO", r, v, v, toi("Oui")]]);
+      h += '<p class="mute">La retenue à la source ne tient compte ni de l\'exonération annuelle (10 000 €) ni de vos moins-values : le trop-perçu se réclame dans la déclaration fiscale. Avec « À vous », vous calculez et déclarez vous-même.</p>' +
+        '<p class="mute">Sources : ' + [L("Belfius","https://www.belfius.be/webapps/fr/selfcare/belfius/epargner-investir/outils-services/comment-la-taxation-des-plus-values-est-elle-prelevee"),
+          L("Bolero","https://www.bolero.be/fr/campagnes/la-taxe-sur-les-plus-values-chez-bolero/retenue-a-la-source-et-opt-out-dans-le-cadre-de-la-taxe-sur-les-plus-values"),
+          L("Saxo","https://www.help.saxo/hc/fr-be/articles/37225132878493-Imp%C3%B4t-sur-les-plus-values-et-nouveaux-relev%C3%A9s"),
+          L("DEGIRO, plus-values","https://www.degiro.nl/helpdesk/belasting/hoe-gaat-degiro-om-met-de-meerwaardebelasting-die-vanaf-2026-belgie-van-toepassing"),
+          L("Curvo, Trade Republic","https://curvo.eu/article/trade-republic-review"),
+          L("Curvo, Reynders (tiers)","https://curvo.eu/fr/article/taxe-reynders")].join(" · ") + '. Vérifié le 27/12/2026.</p>';
+    } else if(profil === "cto"){
+      const i = ok("Fourni"), n = "Non";
+      h += table(["Courtier","Imprimé fiscal unique (IFU)","Compte à déclarer (3916)"], [
+        ["Bourse Direct", i, n], ["BoursoBank", i, n],
+        ["Saxo Banque (France)", i, n],
+        ["Trade Republic, IBAN français", i, n],
+        ["Trade Republic, IBAN allemand", toi("Relevé seul"), toi("Oui")],
+        ["DEGIRO", toi("Rapport annuel seul"), toi("Oui")]]);
+      h += '<p class="mute">Même avec un IFU, vérifiez les montants préremplis et reportez vos plus-values si elles manquent. Sans IFU, les calculs sont à votre charge. Un compte Saxo ouvert auprès de l\'entité danoise (Saxo Bank A/S) se déclare aussi.</p>' +
+        '<p class="mute">Sources (sites tiers) : ' + [L("Rotek, Bourse Direct","https://rotek.fr/bourse-direct-declaration-impots-france/"), L("Rotek, BoursoBank","https://rotek.fr/boursobank-declaration-impots-france/"),
+          L("Rotek, Saxo","https://rotek.fr/saxo-banque-declaration-impots-france/"), L("FlashFiscal, Trade Republic","https://flashfiscal.com/fr-fr/courtiers/traderepublic"), L("FlashFiscal, DEGIRO","https://flashfiscal.com/fr-fr/courtiers/degiro")].join(" · ") + '. Vérifié le 27/12/2026.</p>';
+    } else h += '<p>Dans un PEA, il n\'y a pas de plus-value à déclarer chaque année tant que vous ne retirez rien. Les courtiers classés ici tiennent le PEA en France.</p>';
+    return h + '</div>';
+  }
+
+  function orInfo(p){
+    let h = '<h2>Or : les ETC adossés à de l\'or physique</h2><p>Un ETC est un titre de dette, pas un ETF. Il n\'est pas éligible au PEA.</p>';
+    if(p.profil === "be") h += '<div class="card"><h3>La fiscalité belge en bref</h3><ul><li>Taxe de bourse de <b>0,35 %</b> à l\'achat et à la vente (maximum 1 600 € par ordre).</li><li>Taxe de 10 % sur la plus-value au-delà de l\'exonération.</li><li>Taxe Reynders (30 %) : pour l\'ETC iShares, BlackRock a répondu par écrit en 2025 qu\'il n\'y est pas soumis, car il n\'investit pas dans des titres de créance. Il n\'y a pas de ruling : l\'exonération découle de la définition légale de la taxe.</li><li>Pour les autres émetteurs, aucune réponse écrite n\'a été relevée. La même logique pourrait valoir pour un ETC qui ne détient que de l\'or, mais cela reste à confirmer auprès de chacun.</li></ul></div>';
+    else if(p.profil === "cto") h += '<p>Calcul sur compte-titres avec l\'impôt de 31,4 % sur la plus-value.</p>';
+    $("vueOr").innerHTML = h;
+  }
+
+  function fiche(e){
+    const tr_ = (a,b) => '<tr><th>' + a + '</th><td>' + b + '</td></tr>';
+    if(e.indice === "or"){
+      $("vueFiche").innerHTML = '<p><a href="#or">← Retour à l\'or</a></p><h2>' + e.ticker + " · " + e.nom + '</h2><p>ETC adossé à de l\'or physique, qui suit le cours de l\'once.</p><div class="card"><table>' +
+        tr_("ISIN", e.isin) + tr_("Frais annuels", pct(e.ter)) + tr_("Nature juridique", "Titre de dette (ETC)") + tr_("Cotations", e.places.map(x => M[x]).join(", ") + (e.sur ? "" : " (liste à confirmer)")) +
+        tr_("Taxe de bourse belge", "0,35 %") + tr_("Taxe Reynders", e.isin === REYN ? "Non soumis (réponse écrite de BlackRock, 2025, sans ruling)" : "Pas de réponse écrite relevée : à demander à l\'émetteur") + tr_("PEA", "Non") + '</table></div>';
+      return;
+    }
+    const td = e.td === null ? "Non relevé" + (["VGLA / VALL","WEBN","WPEA","DCAM","SPEA"].includes(e.ticker) ? " (pas assez d'historique)" : "") : signe(e.td) + " par an<br><span class=mute>" + lien(SRC[e.src]) + "</span>";
+    let be, fr;
+    if(e.tob === null) be = "<p>Le taux de taxe de bourse de ce fonds n'a pas été vérifié. Il n'entre donc pas dans le calcul belge.</p>";
+    else {
+      be = "<p>Taxe de bourse : <b>" + pct(e.tob) + "</b> à l'achat et à la vente" + (e.tob > 1 ? ", car le compartiment figure sur la liste de la FSMA des fonds enregistrés en Belgique. C'est onze fois le taux de 0,12 %." : ". Le compartiment n'a pas été trouvé sur la liste de la FSMA des fonds enregistrés en Belgique.") +
+        "</p><p>Fonds capitalisant : pas de dividende versé, donc pas de précompte de 30 % à chaque distribution. La plus-value à la vente reste soumise à la taxe de 10 % au-delà de l'exonération.</p>";
+      if(["IWDA","CSPX","WEBN"].includes(e.ticker)) be += '<p class="flag">Certains courtiers ou comparateurs appliquent 1,32 % à ce fonds (lecture au niveau de la société qui le chapeaute). Vérifiez le taux affiché par votre courtier avant de valider.</p>';
+      if(e.ticker === "XMEU") be += '<p class="flag">Certains courtiers appliquent encore 0,12 % à ce fonds.</p>';
+      if(e.isin === "IE000VAHT5T0") be += '<p class="mute">Taux de 1,32 % d\'après <a href="https://curvo.eu/article/vgla-etf-review">Curvo</a>.</p>';
+      if(e.ticker === "HEMA") be += '<p class="flag">Ce fonds apparaît dans une ligne datée de la liste de la FSMA (changement en 2026). Le taux de 0,12 % est celui retenu par Curvo, et celui constaté chez Re=Bel le 28/12/2026. Vérifiez celui de votre courtier.</p>';
+      be += '<p class="mute"><a href="https://curvo.eu/fr/verificateur-taxe-boursiere-etf/' + e.isin.toLowerCase() + '">Vérification Curvo</a> · <a href="https://www.fsma.be/sites/default/files/media/files/replacement_files/ccp2_li_FR.pdf">Liste FSMA au 24/12/2026</a></p>';
+    }
+    if(e.pea) fr = "<p><b>Éligible au PEA</b> : après 5 ans, seuls les prélèvements sociaux (18,6 %) s'appliquent au gain. Le fonds suit un indice non européen grâce à un contrat d'échange (swap). Il peut aussi être logé sur un compte-titres, mais avec l'impôt de 31,4 %.</p>";
+    else fr = "<p><b>Non éligible au PEA</b> dans les données de ce prototype. Sur un compte-titres, le gain à la vente est imposé à 31,4 %. Fonds capitalisant : rien à déclarer en dividendes reçus.</p>";
+    $("vueFiche").innerHTML = '<p><a href="#comparateur">← Retour à « Quel ETF ? »</a></p><h2>' + e.ticker + " · " + e.nom + '</h2>' +
+      '<p>ETF actions capitalisant qui réplique cet indice. ' + IDX[e.idx] + '</p>' +
+      '<p><span class="pill neutre">Belgique : ' + (e.tob === null ? "taux non vérifié" : e.tob < 1 ? "taxe de bourse basse" : "taxe de bourse élevée") + '</span> <span class="pill neutre">France : ' + (e.pea ? "PEA possible" : "compte-titres, pas de PEA") + '</span></p>' +
+      '<div class="card"><table>' + tr_("ISIN", e.isin) + tr_("TER (frais annoncés)", pct(e.ter) + " par an") + tr_("Écart réel avec l'indice", td) +
+      tr_("Réplication", e.repli || "Non relevée") + tr_("Nombre de titres", e.lignes || "Non relevé") +
+      tr_("Cotations", e.places.length ? e.places.map(x => M[x]).join(", ") + (e.sur ? "" : " (liste à confirmer)") : "Non relevées") + '</table></div>' +
+      '<div class="card"><h3>Si vous êtes belge</h3>' + be + '</div><div class="card"><h3>Si vous êtes français</h3>' + fr + '</div>';
+  }
+
+  function tickets(p){
+    const l = classement({...p, indice: NOMS[p.indice] ? p.indice : "all"});
+    if(l.length < 2){ $("tickets").innerHTML = ""; return; }
+    const t = (c,titre,e) => '<div class="ticket ' + c + '"><small>' + titre + '</small><strong>' + e.ticker.split(" ")[0] + '</strong><small>Il vous reste</small><b>' + eur(e.net) + '</b></div>';
+    $("tickets").innerHTML = t("a","Le moins cher",l[0]) + t("z","Le plus cher",l[l.length-1]);
+  }
+  const afficher = () => {
+    courtiers();
+    const p = params(), h = location.hash.slice(1);
+    const e = h.startsWith("etf-") && ETF.find(x => x.isin === h.slice(4));
+    const clas = h === "courtiers", or = h === "or";
+    if(or){ p.indice = "or"; p.mode = "ter"; }
+    $("form").hidden = !!e; $("vueFiche").hidden = !e; $("vueClas").hidden = !clas; $("vueComp").hidden = !!e || clas; $("vueOr").hidden = !or;
+    $("boxExo").hidden = !clas && p.profil !== "be";
+    $("boxIndice").hidden = or; $("boxEtf").hidden = !clas; if(clas) choixEtf(p); $("mode").parentElement.hidden = or;
+    $("labRdt").textContent = or ? "Rendement annuel supposé de l'or (%)" : "Rendement annuel supposé de l'indice (%)"; $("courtier").parentElement.hidden = clas;
+    $("navOr").toggleAttribute("aria-current", or); $("navComp").toggleAttribute("aria-current", !clas && !e && !or); $("navClas").toggleAttribute("aria-current", clas);
+    tickets(p);
+    $("grille").classList.toggle("deux", !e);
+    if(or) orInfo(p);
+    if(e) fiche(e); else if(clas) quelCourtier(p); else comparateur(p);
+  };
+  $("form").addEventListener("input", afficher);
+  $("form").addEventListener("change", afficher);
+  addEventListener("hashchange", () => { afficher(); scrollTo(0,0); });
+  afficher();
+  window.addEventListener("load", () => setTimeout(afficher, 50));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
