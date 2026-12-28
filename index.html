@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quel ETF vous coûte le moins ?</title>
-<meta name="claude:search" content="Prototype en français d'un comparateur du coût des ETF actions capitalisants selon la fiscalité belge, le compte-titres français ou le PEA. On choisit un indice, un montant et une durée, et les ETF sont classés en euros. Ce n'est pas un conseil en investissement.">
 <style>
 :root{--bg:#f6f7f4;--card:#fff;--ink:#16201b;--mute:#5d6a62;--line:#dde3dd;--acc:#14734a;--soft:#e4f2ea;--warn:#8a5a00}
 @media (prefers-color-scheme:dark){:root{--bg:#101512;--card:#19201c;--ink:#e8eee9;--mute:#9daaa1;--line:#2c3630;--acc:#4cc38a;--soft:#1d3228;--warn:#e3b35a}}
@@ -39,6 +38,9 @@ nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg
 .pill.neutre{background:var(--soft);color:var(--ink);font-weight:600}
 .detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}
 .detail b{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+#signalement button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+#beta{margin-top:0;padding-top:12px;color:var(--warn)}
 .flag{font-size:12px;color:var(--warn);margin-top:6px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -90,8 +92,8 @@ a{color:var(--acc)}
 <div class="form" id="form">
 <label>Votre situation<select id="profil">
 <option value="be">Belgique · compte-titres</option>
-<option value="cto">France · compte-titres</option>
-<option value="pea">France · PEA</option>
+<option value="cto">France · compte-titres (bêta)</option>
+<option value="pea">France · PEA (bêta)</option>
 </select></label>
 <label id="boxIndice">Exposition<select id="indice">
 <option value="world">Pays développés (MSCI World)</option>
@@ -114,6 +116,7 @@ a{color:var(--acc)}
 </div>
 
 <div class="contenu">
+<p id="beta" class="card" hidden><b>Version bêta pour la France.</b> Les tarifs et les cotations des courtiers français n’ont pas été vérifiés dans un compte. Contrôlez-les avant d’acheter.</p>
 <section id="vueOr" hidden></section>
 <section id="vueComp">
 <div id="verdict" aria-live="polite"></div>
@@ -139,6 +142,19 @@ a{color:var(--acc)}
 <li>Les noms d'indices appartiennent à leurs fournisseurs (MSCI, FTSE Russell, S&amp;P Dow Jones, Solactive), qui n'approuvent ni ne parrainent cette page.</li>
 </ul>
 </div>
+
+<form id="signalement" class="card" name="signalement" method="POST" data-netlify="true" netlify-honeypot="site" hidden>
+<h3>Signaler une erreur</h3>
+<input type="hidden" name="form-name" value="signalement">
+<input type="hidden" name="contexte" id="contexte">
+<p hidden><label>Ne pas remplir<input name="site"></label></p>
+<p class="mute" id="surQuoi"></p>
+<label>Qu’est-ce qui est faux, et qu’avez-vous constaté ?<textarea name="message" id="message" rows="4" required maxlength="2000"></textarea></label>
+<p class="mute">N’indiquez aucune donnée personnelle ni aucun numéro de compte.</p>
+<button type="submit">Envoyer</button> <button type="button" id="fermer">Fermer</button>
+<p id="retour" aria-live="polite"></p>
+</form>
+<p><a href="#" class="signaler" data-contexte="Page en général">Signaler une erreur</a></p>
 </main>
 <script>
 // ter, tob, td en %. td = rendement du fonds moins celui de l'indice (positif = bat l'indice). tob null = non vérifié (masqué en Belgique)
@@ -208,11 +224,14 @@ const saxo = (m,p) => eu(p) ? Math.max(2, m*.0008) : p === "xet" ? Math.max(3, m
 const CONF_REBEL = {IWDA:{place:"ams"}, XDWD:{place:"xet"}, WEBN:{place:"xet"}, VUAA:{place:"lse"}, IMAE:{place:"ams"}, XMEU:{place:"xet"}, HEMA:{place:"par"}, EMMUSC:null,
   "VGLA / VALL":{place:"ams"}, XGDU:{place:"xet"}, "SGLN / PPFB":{place:"par"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"},
   SPYY:{place:"par"}, SWRD:{place:"ams"}, VWCE:{place:"ams"}, SPYL:{place:"ams"}, SSAC:{place:"ams"}, MEUD:{place:"par"}, EMIM:{place:"ams"}, CSPX:{place:"ams"}};
-const CONF_SAXO = {WEBN:{place:"xet"}, SPYY:{place:"xet"}, "VGLA / VALL":{place:"xet"}, XGDU:{place:"xet"}, HEMA:null, "SGLN / PPFB":{place:"xet"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"}};
+const CONF_SAXO = {WEBN:{place:"xet"}, SPYY:{place:"xet"}, "VGLA / VALL":{place:"xet"}, XGDU:{place:"xet"}, HEMA:null, "SGLN / PPFB":{place:"xet"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"}, SWRD:{place:"ams"}, IWDA:{place:"ams"}, SPYI:{place:"xet"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}};
 const CONF_DEGIRO = {EMIM:{f:3}, MEUD:{f:3}, IMAE:{f:3,place:"ams"}, XMEU:{f:3,place:"xet"}, IWDA:{f:3,place:"ams"}, SWRD:{f:3,place:"ams"}, XDWD:{f:1,place:"tdg"},
   VUAA:{f:1,place:"tdg"}, WEBN:{f:1,place:"tdg"}, SPYY:{f:1,place:"tdg"}, SPYI:{f:1,place:"tdg"}, VWCE:{f:1,place:"tdg"}, SSAC:{f:3,place:"six"},
   SPYL:{f:3,place:"xet"}, CSPX:{f:3,place:"ams"}, "VGLA / VALL":{f:1,place:"tdg"}, EMMUSC:null, HEMA:{f:3,place:"par"}, XGDU:{f:1,place:"tdg"},
   "SGLN / PPFB":{f:3,place:"tdg"}, GOLD:{f:1,place:"tdg"}, "8PSG":{f:3,place:"tdg"}, WGLD:{f:3,place:"tdg"}};
+const RELEVE_27 = new Map([[CONF_REBEL, ["IWDA","XDWD","WEBN","VUAA","IMAE","XMEU","HEMA"]],
+  [CONF_DEGIRO, ["EMIM","MEUD","IMAE","XMEU","IWDA","SWRD","XDWD","VUAA","WEBN","SPYY","SPYI","VWCE","SSAC"]]]);
+const dateReleve = (b,t) => (RELEVE_27.get(b.conf) || []).includes(t) ? "27/12/2026" : "28/12/2026";
 const degiroBE = {nom:"DEGIRO", src:["relevés dans un compte belge et grille DEGIRO","https://www.degiro.fr/tarifs"], conf:CONF_DEGIRO,
   frais:() => 3, annuel:p => p === "tdg" ? 0 : 2.5, marches:["par","ams","xet","mil"]};
 const DEGIRO_COEUR = ["IWDA","CSPX","WEBN","SPYL"];
@@ -389,20 +408,22 @@ if(typeof document !== "undefined"){
     h += res.map(({k,b,e}) => {
       const d = res[0].e.net - e.net;
       const releve = b.conf && b.conf[e.ticker];
-      let fiab = releve ? "Tarif ou place relevé dans un compte " + b.nom.split(" ")[0] + "." : "Disponibilité et place de cet ETF non vérifiées chez ce courtier.";
+      let fiab = releve ? (b.conf === CONF_DEGIRO ? "Tarif et place relevés" : "Place relevée") + " dans un compte " + b.nom.split(" ")[0] + " le " + dateReleve(b, e.ticker) + "." : "Disponibilité et place de cet ETF non vérifiées chez ce courtier.";
       if(!releve && b.conf === CONF_DEGIRO) fiab = "Tarif non vérifié : 3 € comptés par ordre, peut-être 1 €.";
       return '<div class="row' + (d < 1 ? " best" : "") + '"><div class="top"><div><div class="nom">' + b.nom + '</div><div class="mute">avec <a href="#etf-' + e.isin + '">' + e.ticker + " · " + e.nom + '</a>' +
         (e.place && b.marches ? " · " + M[e.place] : "") + '</div></div><div class="droite"><div class="net">' + eur(e.net) + '</div>' +
         (d < 1 ? '<span class="pill top1">✓ Coût le plus bas</span>' : '<span class="pill ecart">− ' + eur(d) + ' vs le premier</span>') + '</div></div>' +
         '<div class="detail"><div>Courtage, achats<b>' + eur(e.courtage) + '</b></div><div>Frais du fonds<b>' + eur(e.frais) + '</b></div>' +
         (p.profil === "be" ? '<div>Taxe de bourse<b>' + eur(e.taxeAchat + e.taxeVente) + '</b></div>' : "") + '</div>' +
-        '<div class="flag">' + fiab + ' Source du tarif : ' + lien(b.src) + '.</div></div>';
+        '<div class="flag">' + fiab + ' Source du tarif : ' + lien(b.src) + '. ' + signaler(b.nom + ", " + e.ticker) + '</div></div>';
     }).join("");
     if(hors.length) h += '<p class="mute">Non classés (tarif non relevé ou ETF indisponible) : ' + hors.join(", ") + '.</p>';
     h += quiDeclare(p.profil);
     h += '<div class="card"><h3>Ce que ce classement ne compte pas</h3><ul><li>Courtage à la vente, frais de change, droits de garde, frais d\'inactivité ou de transfert.</li><li>Les plans d\'investissement automatiques et les promotions.</li><li>Le temps passé à déclarer vous-même vos taxes, détaillé ci-dessus.</li></ul></div>';
     $("vueClas").innerHTML = h;
   }
+
+  const signaler = contexte => '<a href="#" class="signaler" data-contexte="' + contexte.replace(/"/g, "") + '">Signaler une erreur</a>';
 
   function quiDeclare(profil){
     const L = (t,u) => '<a href="' + u + '">' + t + '</a>';
@@ -476,7 +497,7 @@ if(typeof document !== "undefined"){
       '<div class="card"><table>' + tr_("ISIN", e.isin) + tr_("TER (frais annoncés)", pct(e.ter) + " par an") + tr_("Écart réel avec l'indice", td) +
       tr_("Réplication", e.repli || "Non relevée") + tr_("Nombre de titres", e.lignes || "Non relevé") +
       tr_("Cotations", e.places.length ? e.places.map(x => M[x]).join(", ") + (e.sur ? "" : " (liste à confirmer)") : "Non relevées") + '</table></div>' +
-      '<div class="card"><h3>Si vous êtes belge</h3>' + be + '</div><div class="card"><h3>Si vous êtes français</h3>' + fr + '</div>';
+      '<div class="card"><h3>Si vous êtes belge</h3>' + be + '</div><div class="card"><h3>Si vous êtes français (bêta)</h3>' + fr + '</div><p>' + signaler("Fiche " + e.ticker) + '</p>';
   }
 
   function tickets(p){
@@ -485,7 +506,27 @@ if(typeof document !== "undefined"){
     const t = (c,titre,e) => '<div class="ticket ' + c + '"><small>' + titre + '</small><strong>' + e.ticker.split(" ")[0] + '</strong><small>Il vous reste</small><b>' + eur(e.net) + '</b></div>';
     $("tickets").innerHTML = t("a","Le moins cher",l[0]) + t("z","Le plus cher",l[l.length-1]);
   }
+  document.addEventListener("click", ev => {
+    const a = ev.target.closest("a.signaler");
+    if(!a) return;
+    ev.preventDefault();
+    const p = params();
+    $("contexte").value = a.dataset.contexte + " | profil " + p.profil + ", indice " + p.indice;
+    $("surQuoi").textContent = "À propos de : " + a.dataset.contexte;
+    $("retour").textContent = "";
+    $("signalement").hidden = false;
+    $("signalement").scrollIntoView({behavior:"smooth"});
+    $("message").focus({preventScroll:true});
+  });
+  $("fermer").addEventListener("click", () => { $("signalement").hidden = true; });
+  $("signalement").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const echec = () => { $("retour").innerHTML = 'L\'envoi a échoué. Écrivez-moi sur X : <a href="https://x.com/TransactionB">@TransactionB</a>.'; };
+    fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams(new FormData(ev.target)).toString()})
+      .then(r => { if(!r.ok) return echec(); ev.target.reset(); $("retour").textContent = "Merci, votre signalement est envoyé."; }, echec);
+  });
   const afficher = () => {
+    $("beta").hidden = $("profil").value === "be";
     courtiers();
     const p = params(), h = location.hash.slice(1);
     const e = h.startsWith("etf-") && ETF.find(x => x.isin === h.slice(4));
@@ -508,6 +549,5 @@ if(typeof document !== "undefined"){
   window.addEventListener("load", () => setTimeout(afficher, 50));
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
