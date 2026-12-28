@@ -220,7 +220,7 @@ const ETF = [
 
 // frais(montant, place, etf) : frais d'un ordre d'achat en euros, null = grille non relevée
 const eu = p => p === "par" || p === "ams";
-const saxo = (m,p) => eu(p) ? Math.max(2, m*.0008) : p === "xet" ? Math.max(3, m*.0008) : null;
+const saxo = (m,p) => eu(p) ? Math.max(2, m*.0008) : p === "xet" || p === "mil" ? Math.max(3, m*.0008) : null;
 // Relevés faits dans les comptes eux-mêmes (27 et 28/12/2026). null = indisponible. f = tarif constaté par ordre.
 const CONF_REBEL = {SPYI:{place:"par"}, IWDA:{place:"ams"}, XDWD:{place:"xet"}, WEBN:{place:"xet"}, VUAA:{place:"lse"}, IMAE:{place:"ams"}, XMEU:{place:"xet"}, HEMA:{place:"par"}, EMMUSC:null,
   "VGLA / VALL":{place:"ams"}, XGDU:{place:"xet"}, "SGLN / PPFB":{place:"par"}, GOLD:{place:"par"}, "8PSG":{place:"ams"}, WGLD:{place:"par"},
@@ -230,7 +230,7 @@ const CONF_DEGIRO = {EMIM:{f:3}, MEUD:{f:3}, IMAE:{f:3,place:"ams"}, XMEU:{f:3,p
   VUAA:{f:1,place:"tdg"}, WEBN:{f:1,place:"tdg"}, SPYY:{f:1,place:"tdg"}, SPYI:{f:1,place:"tdg"}, VWCE:{f:1,place:"tdg"}, SSAC:{f:3,place:"six"},
   SPYL:{f:3,place:"xet"}, CSPX:{f:3,place:"ams"}, "VGLA / VALL":{f:1,place:"tdg"}, EMMUSC:null, HEMA:{f:3,place:"par"}, XGDU:{f:1,place:"tdg"},
   "SGLN / PPFB":{f:3,place:"tdg"}, GOLD:{f:1,place:"tdg"}, "8PSG":{f:3,place:"tdg"}, WGLD:{f:3,place:"tdg"}};
-const CONF_BOLERO = {XDWD:{place:"xet"}, VWCE:{place:"xet"}, XMEU:{place:"xet"}, SSAC:{place:"ams"}, EMMUSC:{place:"mil"}, VUAA:{place:"lse"}, XGDU:{place:"xet"}, "SGLN / PPFB":null, GOLD:{place:"par"}, "8PSG":null, WGLD:{place:"xet"}, SPYI:{place:"par"}, SWRD:{place:"ams"}, IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
+const CONF_BOLERO = {XDWD:{place:"xet"}, VWCE:{place:"xet"}, XMEU:{place:"xet"}, SSAC:{place:"ams"}, EMMUSC:{place:"mil"}, VUAA:{place:"lse"}, XGDU:{place:"xet"}, "SGLN / PPFB":null, GOLD:{place:"par"}, "8PSG":{place:"lse"}, WGLD:{place:"xet"}, SPYI:{place:"par"}, SWRD:{place:"ams"}, IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
 const AUTRES = {SPYY:"ACWE (Paris)", SPYI:"IMIE (Paris)", "VGLA / VALL":"VALL à Amsterdam", "8PSG":"SGLD (Amsterdam)", "SGLN / PPFB":"PPFB (Xetra), SGLN (Londres, Paris)"};
 const RELEVE_27 = new Map([[CONF_REBEL, ["IWDA","XDWD","WEBN","VUAA","IMAE","XMEU","HEMA"]],
   [CONF_DEGIRO, ["EMIM","MEUD","IMAE","XMEU","IWDA","SWRD","XDWD","VUAA","WEBN","SPYY","SPYI","VWCE","SSAC"]]]);
@@ -419,7 +419,7 @@ if(typeof document !== "undefined"){
         (d < 1 ? '<span class="pill top1">✓ Coût le plus bas</span>' : '<span class="pill ecart">− ' + eur(d) + ' vs le premier</span>') + '</div></div>' +
         '<div class="detail"><div>Courtage, achats<b>' + eur(e.courtage) + '</b></div><div>Frais du fonds<b>' + eur(e.frais) + '</b></div>' +
         (p.profil === "be" ? '<div>Taxe de bourse<b>' + eur(e.taxeAchat + e.taxeVente) + '</b></div>' : "") + '</div>' +
-        '<div class="flag">' + fiab + ' Source du tarif : ' + lien(b.src) + '. ' + signaler(b.nom + ", " + e.ticker) + '</div></div>';
+        '<div class="flag">' + fiab + (e.ticker === "VUAA" && b.conf === CONF_BOLERO ? " Tarif de Londres au-delà de 2 500 € à confirmer." : "") + ' Source du tarif : ' + lien(b.src) + '. ' + signaler(b.nom + ", " + e.ticker) + '</div></div>';
     }).join("");
     if(hors.length) h += '<p class="mute">Non classés (tarif non relevé ou ETF indisponible) : ' + hors.join(", ") + '.</p>';
     h += quiDeclare(p.profil);
