@@ -3,26 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quel ETF vous coûte le moins ?</title>
+<title>FraisETF : comparateur de frais d’ETF (Belgique, France, PEA)</title>
+<meta name="description" content="Comparez ce que vous coûtent vraiment les ETF Monde, S&P 500, Europe, émergents et or : frais, courtage, TOB et impôts, chez Re=Bel, Bolero, Saxo, DEGIRO et les courtiers français. Gratuit.">
+<link rel="canonical" href="https://fraisetf.netlify.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#14734a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_BE">
+<meta property="og:site_name" content="FraisETF">
+<meta property="og:title" content="Même indice. Pas les mêmes frais.">
+<meta property="og:description" content="Comparez ce que vous coûtent vraiment les ETF Monde, S&P 500, Europe, émergents et or : frais, courtage, TOB et impôts, chez Re=Bel, Bolero, Saxo, DEGIRO et les courtiers français. Gratuit.">
+<meta property="og:url" content="https://fraisetf.netlify.app/">
+<meta property="og:image" content="https://fraisetf.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@TransactionB">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "FraisETF", "url": "https://fraisetf.netlify.app/", "description": "Comparez ce que vous coûtent vraiment les ETF Monde, S&P 500, Europe, émergents et or : frais, courtage, TOB et impôts, chez Re=Bel, Bolero, Saxo, DEGIRO et les courtiers français. Gratuit.", "inLanguage": "fr", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Nathanaël Dumortier", "url": "https://investir.blog"}}</script>
 <style>
 :root{--bg:#f6f7f4;--card:#fff;--ink:#16201b;--mute:#5d6a62;--line:#dde3dd;--acc:#14734a;--soft:#e4f2ea;--warn:#8a5a00}
 @media (prefers-color-scheme:dark){:root{--bg:#101512;--card:#19201c;--ink:#e8eee9;--mute:#9daaa1;--line:#2c3630;--acc:#4cc38a;--soft:#1d3228;--warn:#e3b35a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:19px;margin:20px 0 6px}h3{font-size:15px;margin:16px 0 4px}
+h2{font-size:19px;margin:20px 0 6px}h3{font-size:16px;margin:16px 0 4px}
 .hero{background:linear-gradient(135deg,#0c3d29,#178556);color:#fff;border-radius:18px;padding:26px 20px}
 .hero h1 em{font-style:normal;color:#a9f0c9;display:block}
-.hero p{margin:10px 0 0;font-size:17px;opacity:.92}
+.hero p{margin:10px 0 0;font-size:18px;opacity:.92}
 .hero .chips span{background:rgba(255,255,255,.16);color:#fff}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.chips span{border-radius:99px;padding:3px 11px;font-size:13px;background:var(--soft)}
+.chips span{border-radius:99px;padding:3px 11px;font-size:14px;background:var(--soft)}
 nav{display:flex;gap:8px;margin:14px 0 0}
 nav a{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
 nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
-.form label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:13px;color:var(--mute)}
+.form label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:14px;color:var(--mute)}
 .form label[hidden],[hidden]{display:none!important}
 .form select,.form input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 #verdict{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 12px}
@@ -32,31 +50,32 @@ nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg
 .nom{font-weight:600}.nom a{text-decoration:underline;text-underline-offset:3px}
 .droite{text-align:right;margin-left:auto}
 .net{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
 .pill.top1{background:var(--acc);color:var(--bg)}
 .pill.ecart{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .pill.neutre{background:var(--soft);color:var(--ink);font-weight:600}
-.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:14px;color:var(--mute)}
 .detail b{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
 textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
 #signalement button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 #beta{margin-top:0;padding-top:12px;color:var(--warn)}
 .accueil{display:inline-block;margin-bottom:10px;color:var(--acc);font-weight:600;text-decoration:none}
-footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 footer a{color:var(--acc)}footer .liens{display:flex;flex-wrap:wrap;gap:6px 18px}
-.kofi-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:99px;background:var(--acc);color:var(--bg);font-size:13.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
+.kofi-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:99px;background:var(--acc);color:var(--bg);font-size:14.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
 .kofi-float.is-hidden{opacity:0;transform:translateY(14px);pointer-events:none}
 @media (max-width:640px){.kofi-float{padding:11px;right:12px}.kofi-float span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
-.flag{font-size:12px;color:var(--warn);margin-top:6px}
+.lettre h3{margin-bottom:4px}.cta{display:inline-block;padding:9px 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:600;text-decoration:none}
+.flag{font-size:13px;color:var(--warn);margin-top:6px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:500;width:38%}
 .defile{overflow-x:auto}table.taxes{min-width:520px}table.taxes th{width:auto}table.taxes .pill{white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px 14px;margin-top:12px}
 ol.top3{margin:4px 0;padding-left:22px}ol.top3 li{margin:6px 0}
-.notes{margin-top:24px;font-size:13px;color:var(--mute)}
-.notes h2{font-size:15px;color:var(--ink);margin:16px 0 4px}
+.notes{margin-top:24px;font-size:14px;color:var(--mute)}
+.notes h2{font-size:16px;color:var(--ink);margin:16px 0 4px}
 .notes ul{padding-left:18px;margin:4px 0}
 main{max-width:1200px}
 .hero{display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;overflow:hidden;padding:34px 32px;
@@ -67,8 +86,8 @@ main{max-width:1200px}
 .ticket{background:#fffdf7;color:#16201b;width:178px;padding:14px 14px 22px;border-radius:8px 8px 0 0;font-variant-numeric:tabular-nums;box-shadow:0 14px 30px #0006;transform:rotate(-3deg);
  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 8px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 8px repeat-x}
 .ticket+.ticket{transform:rotate(3deg) translateY(10px)}
-.ticket small{display:block;font-size:11px;color:#5d6a62;text-transform:uppercase;letter-spacing:.06em}
-.ticket strong{display:block;font-size:15px;border-bottom:1px dashed #b9c2bb;padding:2px 0 8px;margin-bottom:8px}
+.ticket small{display:block;font-size:12px;color:#5d6a62;text-transform:uppercase;letter-spacing:.06em}
+.ticket strong{display:block;font-size:16px;border-bottom:1px dashed #b9c2bb;padding:2px 0 8px;margin-bottom:8px}
 .ticket b{display:block;font-size:24px}.ticket.a b{color:#14734a}.ticket.z b{color:#8a5a00}
 @media (min-width:980px){
  .grille.deux{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
@@ -77,22 +96,22 @@ main{max-width:1200px}
 @media (max-width:520px){#tickets{width:100%;flex-wrap:nowrap}.ticket{flex:1;width:auto;min-width:0}.ticket b{font-size:21px}}
 
 a{color:var(--acc)}
-.mute{color:var(--mute);font-size:13px}
+.mute{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<a class="accueil" href="#comparateur">⌂ Quel ETF vous coûte le moins ?</a>
+<a class="accueil" href="#comparateur">⌂ FraisETF</a>
 <header class="hero">
 <div>
-<h1>Même indice. <em>Pas la même facture.</em></h1>
+<h1>Même indice. <em>Pas les mêmes frais.</em></h1>
 <p>Pour cet indice, quel ETF vous coûte le moins ?</p>
 <div class="chips"><span>Belgique</span><span>France · compte-titres</span><span>France · PEA</span></div>
 </div>
 <div id="tickets" aria-hidden="true"></div>
 </header>
-<p class="mute">Prototype · données relevées du 26 au 28 décembre 2026, à recontrôler avant toute publication · ETF actions capitalisants et ETC or · ce n'est pas un conseil en investissement.</p>
+<p class="mute">Version d’essai · données relevées du 26 au 28 décembre 2026 · ETF actions capitalisants et ETC or · ce n'est pas un conseil en investissement.</p>
 <nav><a href="#comparateur" id="navComp">Quel ETF ?</a><a href="#courtiers" id="navClas">Quel courtier ?</a><a href="#or" id="navOr">Or</a></nav>
 
 <div class="grille" id="grille">
@@ -134,7 +153,20 @@ a{color:var(--acc)}
 </div>
 </div>
 
+<div class="card lettre">
+<h3>Pour aller plus loin sur les ETF</h3>
+<p>Ce site est fait par l’auteur d’<b>investir.blog</b>, une newsletter en français sur les ETF, les actions et la fiscalité en Belgique et en France.</p>
+<p><a class="cta" href="https://investir.blog">Découvrir la newsletter</a></p>
+</div>
+
 <div class="notes">
+<h2>Questions fréquentes</h2>
+<h3>Le TER est-il le seul frais d’un ETF ?</h3>
+<p>Non. S’ajoutent le courtage, la taxe de bourse en Belgique, l’écart entre l’ETF et son indice, et l’impôt sur la plus-value à la vente.</p>
+<h3>Qu’est-ce que la TOB sur un ETF en Belgique ?</h3>
+<p>La taxe sur les opérations de bourse est due à l’achat et à la vente. Selon le fonds, ce site applique 0,12 % (1 300 € maximum par transaction) ou 1,32 % (4 000 € maximum), et 0,35 % (1 600 € maximum) pour les ETC or.</p>
+<h3>Le courtage dépend-il de la place de cotation ?</h3>
+<p>Oui. Chez un même courtier, le prix d’un ordre peut changer selon la bourse choisie : l’onglet « Quel courtier ? » en tient compte.</p>
 <h2>Ce qui est calculé</h2>
 <ul>
 <li>Frais du fonds, frais de courtier à chaque achat (si vous choisissez un courtier), taxe de bourse belge à l'achat et à la vente, impôt sur la plus-value à la vente (en une seule fois).</li>
@@ -166,7 +198,8 @@ a{color:var(--acc)}
 <footer>
 <p><b>Mes autres sites</b></p>
 <p class="liens"><a href="https://rotationshield.be">RotationShield</a><a href="https://macroetf.com">MacroETF</a><a href="https://momentumstatic.netlify.app">MomentumStatic</a><a href="https://hodlometre.com">HODLomètre</a><a href="https://laboetf.eu">LaboETF</a><a href="https://taxetf.netlify.app">TaxETF</a></p>
-<p>Prototype gratuit. Ceci n’est pas un conseil en investissement. <a href="https://ko-fi.com/nathanaeldumortier" target="_blank" rel="noopener">Offrir un café sur Ko-fi</a></p>
+<p><a href="https://investir.blog">investir.blog, ma newsletter</a> · <a href="mentions-legales.html">Mentions légales et confidentialité</a></p>
+<p>Site gratuit, en version d’essai. Ceci n’est pas un conseil en investissement. <a href="https://ko-fi.com/nathanaeldumortier" target="_blank" rel="noopener">Offrir un café sur Ko-fi</a></p>
 </footer>
 </main>
 <a class="kofi-float is-hidden" href="https://ko-fi.com/nathanaeldumortier" target="_blank" rel="noopener" aria-label="Soutenir le site : offrir un café sur Ko-fi">
