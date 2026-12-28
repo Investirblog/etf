@@ -41,6 +41,12 @@ nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg
 textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
 #signalement button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 #beta{margin-top:0;padding-top:12px;color:var(--warn)}
+.accueil{display:inline-block;margin-bottom:10px;color:var(--acc);font-weight:600;text-decoration:none}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer a{color:var(--acc)}footer .liens{display:flex;flex-wrap:wrap;gap:6px 18px}
+.kofi-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:99px;background:var(--acc);color:var(--bg);font-size:13.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
+.kofi-float.is-hidden{opacity:0;transform:translateY(14px);pointer-events:none}
+@media (max-width:640px){.kofi-float{padding:11px;right:12px}.kofi-float span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .flag{font-size:12px;color:var(--warn);margin-top:6px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -77,6 +83,7 @@ a{color:var(--acc)}
 </head>
 <body>
 <main>
+<a class="accueil" href="#comparateur">⌂ Quel ETF vous coûte le moins ?</a>
 <header class="hero">
 <div>
 <h1>Même indice. <em>Pas la même facture.</em></h1>
@@ -85,7 +92,7 @@ a{color:var(--acc)}
 </div>
 <div id="tickets" aria-hidden="true"></div>
 </header>
-<p class="mute">Prototype · données relevées les 26 et 27 décembre 2026, à recontrôler avant toute publication · ETF actions capitalisants et ETC or · ce n'est pas un conseil en investissement.</p>
+<p class="mute">Prototype · données relevées du 26 au 28 décembre 2026, à recontrôler avant toute publication · ETF actions capitalisants et ETC or · ce n'est pas un conseil en investissement.</p>
 <nav><a href="#comparateur" id="navComp">Quel ETF ?</a><a href="#courtiers" id="navClas">Quel courtier ?</a><a href="#or" id="navOr">Or</a></nav>
 
 <div class="grille" id="grille">
@@ -156,7 +163,16 @@ a{color:var(--acc)}
 <p id="retour" aria-live="polite"></p>
 </form>
 <p><a href="#" class="signaler" data-contexte="Page en général">Signaler une erreur</a></p>
+<footer>
+<p><b>Mes autres sites</b></p>
+<p class="liens"><a href="https://rotationshield.be">RotationShield</a><a href="https://macroetf.com">MacroETF</a><a href="https://momentumstatic.netlify.app">MomentumStatic</a><a href="https://hodlometre.com">HODLomètre</a><a href="https://laboetf.eu">LaboETF</a><a href="https://taxetf.netlify.app">TaxETF</a></p>
+<p>Prototype gratuit. Ceci n’est pas un conseil en investissement. <a href="https://ko-fi.com/nathanaeldumortier" target="_blank" rel="noopener">Offrir un café sur Ko-fi</a></p>
+</footer>
 </main>
+<a class="kofi-float is-hidden" href="https://ko-fi.com/nathanaeldumortier" target="_blank" rel="noopener" aria-label="Soutenir le site : offrir un café sur Ko-fi">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 11.2c-.9-.9-2.4-.2-2.1 1 .3 1.1 2.1 2.3 2.1 2.3s1.8-1.2 2.1-2.3c.3-1.2-1.2-1.9-2.1-1Z" fill="currentColor"/></svg>
+<span>Offrir un café</span>
+</a>
 <script>
 // ter, tob, td en %. td = rendement du fonds moins celui de l'indice (positif = bat l'indice). tob null = non vérifié (masqué en Belgique)
 const M = {tdg:"Tradegate",par:"Euronext Paris",ams:"Euronext Amsterdam",xet:"Xetra",mil:"Milan",lse:"Londres",six:"Suisse"};
@@ -529,6 +545,15 @@ if(typeof document !== "undefined"){
     fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams(new FormData(ev.target)).toString()})
       .then(r => { if(!r.ok) return echec(); ev.target.reset(); $("retour").textContent = "Merci, votre signalement est envoyé."; }, echec);
   });
+  (() => {
+    const k = document.querySelector(".kofi-float"), pied = document.querySelector("footer");
+    let piedVisible = false;
+    const maj = () => { const cache = piedVisible; k.classList.toggle("is-hidden", cache); k.tabIndex = cache ? -1 : 0; };
+    if("IntersectionObserver" in window) new IntersectionObserver(es => { piedVisible = es[0].isIntersecting; maj(); }).observe(pied);
+    window.addEventListener("scroll", maj, {passive:true});
+    maj();
+    document.querySelector(".accueil").addEventListener("click", () => window.scrollTo({top:0, behavior:"smooth"}));
+  })();
   const afficher = () => {
     $("beta").hidden = $("profil").value === "be";
     courtiers();
