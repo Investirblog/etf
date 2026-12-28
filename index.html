@@ -229,7 +229,8 @@ const CONF_DEGIRO = {EMIM:{f:3}, MEUD:{f:3}, IMAE:{f:3,place:"ams"}, XMEU:{f:3,p
   VUAA:{f:1,place:"tdg"}, WEBN:{f:1,place:"tdg"}, SPYY:{f:1,place:"tdg"}, SPYI:{f:1,place:"tdg"}, VWCE:{f:1,place:"tdg"}, SSAC:{f:3,place:"six"},
   SPYL:{f:3,place:"xet"}, CSPX:{f:3,place:"ams"}, "VGLA / VALL":{f:1,place:"tdg"}, EMMUSC:null, HEMA:{f:3,place:"par"}, XGDU:{f:1,place:"tdg"},
   "SGLN / PPFB":{f:3,place:"tdg"}, GOLD:{f:1,place:"tdg"}, "8PSG":{f:3,place:"tdg"}, WGLD:{f:3,place:"tdg"}};
-const CONF_BOLERO = {IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
+const CONF_BOLERO = {SWRD:{place:"ams"}, IWDA:{place:"ams"}, WEBN:{place:"xet"}, SPYY:{place:"par"}, SPYL:{place:"ams"}, CSPX:{place:"ams"}, MEUD:{place:"par"}, IMAE:{place:"ams"}, EMIM:{place:"ams"}, HEMA:{place:"par"}};
+const AUTRES = {SPYY:"ACWE (Paris)", SPYI:"IMIE (Paris)", "VGLA / VALL":"VALL à Amsterdam", "8PSG":"SGLD (Amsterdam)", "SGLN / PPFB":"PPFB (Xetra), SGLN (Londres, Paris)"};
 const RELEVE_27 = new Map([[CONF_REBEL, ["IWDA","XDWD","WEBN","VUAA","IMAE","XMEU","HEMA"]],
   [CONF_DEGIRO, ["EMIM","MEUD","IMAE","XMEU","IWDA","SWRD","XDWD","VUAA","WEBN","SPYY","SPYI","VWCE","SSAC"]]]);
 const dateReleve = (b,t) => (RELEVE_27.get(b.conf) || []).includes(t) ? "27/12/2026" : "28/12/2026";
@@ -475,7 +476,7 @@ if(typeof document !== "undefined"){
     const tr_ = (a,b) => '<tr><th>' + a + '</th><td>' + b + '</td></tr>';
     if(e.indice === "or"){
       $("vueFiche").innerHTML = '<p><a href="#or">← Retour à l\'or</a></p><h2>' + e.ticker + " · " + e.nom + '</h2><p>ETC adossé à de l\'or physique, qui suit le cours de l\'once.</p><div class="card"><table>' +
-        tr_("ISIN", e.isin) + tr_("Frais annuels", pct(e.ter)) + tr_("Nature juridique", "Titre de dette (ETC)") + tr_("Cotations", e.places.map(x => M[x]).join(", ") + (e.sur ? "" : " (liste à confirmer)")) +
+        tr_("ISIN", e.isin) + (AUTRES[e.ticker] ? tr_("Autre nom à chercher", AUTRES[e.ticker]) : "") + tr_("Frais annuels", pct(e.ter)) + tr_("Nature juridique", "Titre de dette (ETC)") + tr_("Cotations", e.places.map(x => M[x]).join(", ") + (e.sur ? "" : " (liste à confirmer)")) +
         tr_("Taxe de bourse belge", "0,35 %") + tr_("Taxe Reynders", e.isin === REYN ? "Non soumis (réponse écrite de BlackRock, 2025, sans ruling)" : "Pas de réponse écrite relevée : à demander à l\'émetteur") + tr_("PEA", "Non") + '</table></div>';
       return;
     }
@@ -496,7 +497,7 @@ if(typeof document !== "undefined"){
     $("vueFiche").innerHTML = '<p><a href="#comparateur">← Retour à « Quel ETF ? »</a></p><h2>' + e.ticker + " · " + e.nom + '</h2>' +
       '<p>ETF actions capitalisant qui réplique cet indice. ' + IDX[e.idx] + '</p>' +
       '<p><span class="pill neutre">Belgique : ' + (e.tob === null ? "taux non vérifié" : e.tob < 1 ? "taxe de bourse basse" : "taxe de bourse élevée") + '</span> <span class="pill neutre">France : ' + (e.pea ? "PEA possible" : "compte-titres, pas de PEA") + '</span></p>' +
-      '<div class="card"><table>' + tr_("ISIN", e.isin) + tr_("TER (frais annoncés)", pct(e.ter) + " par an") + tr_("Écart réel avec l'indice", td) +
+      '<div class="card"><table>' + tr_("ISIN", e.isin) + (AUTRES[e.ticker] ? tr_("Autre nom à chercher", AUTRES[e.ticker]) : "") + tr_("TER (frais annoncés)", pct(e.ter) + " par an") + tr_("Écart réel avec l'indice", td) +
       tr_("Réplication", e.repli || "Non relevée") + tr_("Nombre de titres", e.lignes || "Non relevé") +
       tr_("Cotations", e.places.length ? e.places.map(x => M[x]).join(", ") + (e.sur ? "" : " (liste à confirmer)") : "Non relevées") + '</table></div>' +
       '<div class="card"><h3>Si vous êtes belge</h3>' + be + '</div><div class="card"><h3>Si vous êtes français (bêta)</h3>' + fr + '</div><p>' + signaler("Fiche " + e.ticker) + '</p>';
